@@ -1,0 +1,1 @@
+# LocalAWS (Floci) example
