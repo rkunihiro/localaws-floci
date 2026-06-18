@@ -2,36 +2,20 @@ services:
   # https://hectorvent.dev/floci/configuration/docker-compose/
   server:
     container_name: localaws-floci-server
-    image: hectorvent/floci:latest
+    image: floci/floci:1.5.25-compat
     environment:
-      QUARKUS_HTTP_PORT: 4566 # HTTP port
+      # QUARKUS_HTTP_PORT: 4566 # HTTP port
       FLOCI_DEFAULT_REGION: ap-northeast-1 # Default AWS region
       FLOCI_DEFAULT_ACCOUNT_ID: 000000000000 # Default AWS account ID
-      FLOCI_STORAGE_MODE: hybrid # memory · persistent · hybrid · wal
-      FLOCI_STORAGE_PERSISTENT_PATH: ./data # Data directory
+      # FLOCI_STORAGE_MODE: hybrid # memory · persistent · hybrid · wal
+      # FLOCI_STORAGE_PERSISTENT_PATH: ./data # Data directory
     networks:
       - default
     ports:
       - "4566:4566"
     volumes:
-      - ./data:/app/data
-
-  # AWS CLIを使用して初期設定を行うためのコンテナ
-  init:
-    container_name: localaws-floci-init
-    image: amazon/aws-cli:latest
-    environment:
-      AWS_ENDPOINT_URL: http://server:4566
-      AWS_DEFAULT_REGION: ap-northeast-1
-      AWS_ACCESS_KEY_ID: test
-      AWS_SECRET_ACCESS_KEY: test
-    networks:
-      - default
-    volumes:
-      - ./init:/app
-    working_dir: /app
-    entrypoint: ["/bin/bash"]
-    command: ["/app/entrypoint.sh"]
+      - ./init/scripts:/etc/floci/init/ready.d
+      - ./init/s3:/app/s3
 
   awscli:
     container_name: localaws-floci-awscli
@@ -51,7 +35,7 @@ services:
 
   nodejs:
     container_name: localaws-floci-nodejs
-    image: node:24.14.0-trixie-slim
+    image: node:24.17.0-trixie-slim
     environment:
       AWS_ENDPOINT_URL: http://server:4566
       AWS_DEFAULT_REGION: ap-northeast-1
